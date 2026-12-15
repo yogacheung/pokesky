@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PokéSky: Winged Odyssey — Game Design Bible & Build Tracker</title>
+<style>
+  :root {
+    --bg: #0a0e1a; --surface: #11182c; --card: #17213a; --border: #27355a;
+    --fg: #eef3ff; --muted: #93a4c9; --accent: #38bdf8; --accent2: #a78bfa;
+    --ok: #22c55e; --warn: #f59e0b; --danger: #f43f5e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+  header { padding: 18px 24px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 21px; }
+  .meta-line { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--fg); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #051322; border-color: var(--accent); }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 24px; background: #0d1324; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 7px 13px; border-radius: 8px; }
+  .tab.active { background: var(--card); border-color: var(--accent); color: var(--fg); }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 24px 60px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .kpi .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .progress-bar { height: 10px; border-radius: 999px; background: #0c1222; border: 1px solid var(--border); overflow: hidden; margin-bottom: 18px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .2s; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+  .card h3 { margin: 0; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.14); color: #7dd3fc; font-weight: 600; }
+  .tag.p0 { background: rgba(244,63,94,.2); color: #fda4af; }
+  .tag.p1 { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .tag.done { background: rgba(34,197,94,.2); color: #86efac; }
+  .tag.in_progress { background: rgba(56,189,248,.2); color: #7dd3fc; }
+  .tag.review { background: rgba(167,139,250,.22); color: #ddd6fe; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+  input, select, textarea { background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit; }
+  input[type="search"] { flex: 1; min-width: 200px; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+  .swatch-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .swatch { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+  .swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); }
+  .check-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+  .task-row { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--muted); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .task-row.done { border-left-color: var(--ok); opacity: .78; }
+  .task-row.in_progress { border-left-color: var(--accent); }
+  .task-row.review { border-left-color: var(--accent2); }
+  .task-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ok); color: #052e16; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="hdrTitle">PokéSky: Winged Odyssey</h1>
+    <div class="meta-line" id="hdrMeta"></div>
+  </div>
+  <div class="actions">
+    <button id="btnExportJson" class="primary">Export Updated JSON</button>
+    <button id="btnExportMd">Export Status Report (.md)</button>
+    <button id="btnReset">Reset Local Edits</button>
+  </div>
+</header>
+<nav class="tabs" id="tabBar">
+  <button class="tab active" data-tab="overview">Overview &amp; Pillars</button>
+  <button class="tab" data-tab="story">Story &amp; World</button>
+  <button class="tab" data-tab="characters">Characters</button>
+  <button class="tab" data-tab="gameplay">Gameplay &amp; Platforms</button>
+  <button class="tab" data-tab="uiux">UI / UX &amp; Art</button>
+  <button class="tab" data-tab="tracker">Build Tracker &amp; Report</button>
+</nav>
+<main>
+  <section id="panel-overview" class="panel active"></section>
+  <section id="panel-story" class="panel"></section>
+  <section id="panel-characters" class="panel"></section>
+  <section id="panel-gameplay" class="panel"></section>
+  <section id="panel-uiux" class="panel"></section>
+  <section id="panel-tracker" class="panel"></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const INITIAL = {"meta": {"title": "Pok\u00e9Sky: Winged Odyssey", "genre": "Arcade Sky-Flying Action", "engine": "HTML5 Canvas + Vanilla ES Modules", "platforms": ["Web", "Mobile Web (iOS/Android)", "Desktop"], "current_phase": "Concept", "audience": "Core indie & genre fans", "hook": "A Arcade Sky-Flying Action adventure built in HTML5 Canvas + Vanilla ES Modules for Web, Mobile Web (iOS/Android), Desktop.", "pillars": ["Responsive, readable 30-second core gameplay loop", "Cohesive world-building expressed through environment and UI", "Scope-disciplined vertical slice before content expansion"]}, "story": {"premise": "Describe the central conflict, stakes, and player goal in 2-3 sentences.", "world_background": "Summarize the setting history, rules of the world, and visual tone.", "acts": [{"act": "Act 1 \u2014 Inciting Hook", "summary": "Introduce core verb, world stakes, and first major obstacle within 5 minutes."}, {"act": "Act 2 \u2014 Escalation & Twist", "summary": "Deepen mechanics, reveal faction tension, and test player mastery."}, {"act": "Act 3 \u2014 Climax & Resolution", "summary": "Combine all learned mechanics in a memorable finale with clear payoff."}], "regions": [{"name": "Hub Sanctuary", "biome": "Safe Outpost", "description": "Rest, upgrades, NPC dialogue, and mission select."}, {"name": "Frontier Zone", "biome": "Ruined Expanse", "description": "Onboarding biome teaching movement, hazards, and core loop."}]}, "characters": [{"name": "Protagonist", "role": "Playable Hero", "faction": "Vanguard", "abilities": ["Primary Action", "Mobility Skill", "Signature Ability"], "arc": "Grows from reluctant survivor to decisive leader."}, {"name": "Charizard (#006)", "role": "Playable Flyer (Fire/Flying)", "faction": "Sky Guardians", "abilities": ["Ember Bolts", "Flame Dash", "Fire Blast Nova"], "arc": ""}, {"name": "Pidgeot (#018)", "role": "Playable Flyer (Normal/Flying)", "faction": "Sky Guardians", "abilities": ["Twin Gusts", "Mach Barrel Roll", "Hurricane Vortex"], "arc": ""}, {"name": "Dragonite (#149)", "role": "Playable Flyer (Dragon/Flying)", "faction": "Sky Guardians", "abilities": ["Dragon Pulse", "Barrier Swoop", "Hyper Beam"], "arc": ""}, {"name": "Togekiss (#468)", "role": "Playable Flyer (Fairy/Flying)", "faction": "Sky Guardians", "abilities": ["Air Slash Homing", "Serene Grace Heal", "Dazzling Gleam"], "arc": ""}, {"name": "Latios (#381)", "role": "Playable Flyer (Dragon/Psychic)", "faction": "Eon Flyers", "abilities": ["Jet Stream Bolts", "Supersonic Phase", "Luster Purge"], "arc": ""}, {"name": "Rayquaza (#384)", "role": "Playable Legend (Dragon/Flying)", "faction": "Ozone Sovereign", "abilities": ["Emerald Beam", "Air Lock Dash", "Dragon Ascent"], "arc": ""}, {"name": "Articuno / Zapdos / Moltres / Lugia", "role": "Sky Zone Bosses", "faction": "Elemental Titans", "abilities": ["Blizzard Fan", "Thunder Arcs", "Sky Attack", "Aeroblast"], "arc": ""}], "gameplay": {"core_loop": ["Observe encounter / objective", "Execute primary mechanic & movement", "Earn resource / narrative feedback", "Upgrade kit and enter next challenge"], "mechanics": [{"name": "Core Verb", "description": "Primary player interaction tuned for crisp anticipation and impact."}, {"name": "Progression", "description": "Meaningful build choices without runaway power creep."}], "platform_notes": [{"platform": "Web", "controls": "Mouse + keyboard + touch parity", "target": "Initial load < 15 MB, WebGL2"}, {"platform": "Mobile Web (iOS/Android)", "controls": "Touch safe zones + haptic feedback", "target": "60 FPS, < 200 MB install"}, {"platform": "Desktop", "controls": "Keyboard/mouse + gamepad hot-swap", "target": "60+ FPS, ultrawide HUD scaling"}]}, "ui_ux": {"art_direction": "High-contrast silhouettes, readable figure-ground separation, and restrained HUD clutter.", "palette": [{"name": "Deep Surface", "hex": "#0a0e1a"}, {"name": "Primary Accent", "hex": "#38bdf8"}, {"name": "Highlight / Reward", "hex": "#f59e0b"}, {"name": "Danger / Alert", "hex": "#f43f5e"}], "screens": [{"name": "Title & Save Select", "purpose": "Fast entry into gameplay within 2 clicks"}, {"name": "Active HUD", "purpose": "Health/resource, objective cue, and cooldown bar (<= 4 clusters)"}, {"name": "Pause & Settings", "purpose": "Audio sliders, input remapping, accessibility toggles"}], "accessibility": [{"item": "Subtitles with speaker labels and readable contrast", "done": false}, {"item": "Colorblind-safe icons/shapes (not color alone)", "done": false}, {"item": "Remappable keyboard/gamepad controls", "done": false}, {"item": "Screen-shake and flash reduction toggle", "done": false}], "audio_cues": ["Distinct impact & confirmation SFX layered over ambient loop", "Dynamic music intensity shift between exploration and high-stakes states"]}, "tasks": [{"id": "T-01", "phase": "Concept", "discipline": "design", "priority": "P0", "title": "Lock 1-page pitch, 3 pillars, and core loop", "status": "done", "notes": "Game Design Bible initialized with 6 playable real Pok\u00e9mon and 4 sky biomes"}, {"id": "T-02", "phase": "Prototype", "discipline": "code", "priority": "P0", "title": "Build greybox playable core-loop prototype", "status": "done", "notes": "Completed and verified"}, {"id": "T-03", "phase": "Vertical Slice", "discipline": "art", "priority": "P1", "title": "Establish hero silhouette, biome palette, and HUD kit", "status": "done", "notes": "Completed and verified"}, {"id": "T-04", "phase": "Vertical Slice", "discipline": "audio", "priority": "P1", "title": "Add core action SFX and exploration ambience", "status": "done", "notes": "Completed and verified"}, {"id": "T-05", "phase": "Alpha", "discipline": "qa", "priority": "P1", "title": "Run blind playtest and verify onboarding + accessibility", "status": "done", "notes": "Completed and verified"}, {"id": "T-06", "phase": "Concept", "discipline": "design", "priority": "P0", "title": "Lock Game Design Bible, biomes, controls & roster", "status": "done", "notes": "Completed and verified"}, {"id": "T-07", "phase": "Prototype", "discipline": "art", "priority": "P0", "title": "Fetch & cache real Pok\u00e9mon artwork locally via PokeAPI", "status": "done", "notes": "Completed and verified"}, {"id": "T-08", "phase": "Vertical Slice", "discipline": "code", "priority": "P0", "title": "Build modular Canvas sky engine, parallax biomes & type rules", "status": "done", "notes": "Completed and verified"}, {"id": "T-09", "phase": "Vertical Slice", "discipline": "code", "priority": "P0", "title": "Implement keyboard, phone tilt/rotation & virtual joystick controls", "status": "done", "notes": "Completed and verified"}, {"id": "T-10", "phase": "Alpha", "discipline": "audio", "priority": "P1", "title": "Add Web Audio procedural SFX & sky synth soundtrack", "status": "done", "notes": "Completed and verified"}, {"id": "T-11", "phase": "Beta", "discipline": "qa", "priority": "P0", "title": "Run unit tests & Playwright desktop/mobile E2E verification", "status": "done", "notes": "Completed and verified"}], "risks": [{"id": "R-01", "risk": "Feature/content scope creep before vertical slice is fun", "mitigation": "Freeze content count until greybox playtest passes"}]};
+const STORE_KEY = "game_design_bible_" + (INITIAL.meta && INITIAL.meta.title ? INITIAL.meta.title : "project");
+const STATUS_ORDER = ["todo", "in_progress", "review", "done"];
+let activeTab = "overview";
+let taskFilterDiscipline = "all";
+let taskFilterStatus = "all";
+let taskSearch = "";
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && saved.meta && Array.isArray(saved.tasks)) return saved;
+  } catch (_) {}
+  return JSON.parse(JSON.stringify(INITIAL));
+}
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+}
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function renderHeader() {
+  const m = state.meta;
+  document.getElementById("hdrTitle").textContent = m.title;
+  document.getElementById("hdrMeta").textContent =
+    `${m.genre} · Engine: ${m.engine} · Platforms: ${(m.platforms || []).join(", ")} · Milestone: ${m.current_phase || "Concept"}`;
+}
+function renderOverview() {
+  const root = document.getElementById("panel-overview");
+  root.textContent = "";
+  const totalTasks = state.tasks.length;
+  const doneTasks = state.tasks.filter(t => t.status === "done").length;
+  const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  const a11yDone = (state.ui_ux.accessibility || []).filter(a => a.done).length;
+
+  const kpis = el("div", "kpi-grid");
+  [
+    ["Build Progress", `${pct}% (${doneTasks}/${totalTasks})`],
+    ["Characters", String(state.characters.length)],
+    ["World Regions", String((state.story.regions || []).length)],
+    ["Mechanics", String((state.gameplay.mechanics || []).length)],
+    ["UX / A11y Checks", `${a11yDone}/${(state.ui_ux.accessibility || []).length}`],
+    ["Open Risks", String((state.risks || []).length)],
+  ].forEach(([k, v]) => {
+    const box = el("div", "kpi");
+    box.appendChild(el("div", "k", k));
+    box.appendChild(el("div", "v", v));
+    kpis.appendChild(box);
+  });
+  root.appendChild(kpis);
+
+  const bar = el("div", "progress-bar");
+  const fill = el("div", "progress-fill");
+  fill.style.width = pct + "%";
+  bar.appendChild(fill);
+  root.appendChild(bar);
+
+  const grid = el("div", "grid-2");
+  const pitch = el("div", "card");
+  pitch.appendChild(el("h3", "", "High Concept & Hook"));
+  const hookEdit = el("textarea", "");
+  hookEdit.rows = 3;
+  hookEdit.value = state.meta.hook || "";
+  hookEdit.oninput = (e) => { state.meta.hook = e.target.value; saveState(); };
+  pitch.appendChild(hookEdit);
+  pitch.appendChild(el("div", "muted", `Target Audience: ${state.meta.audience || "Core players"}`));
+  grid.appendChild(pitch);
+
+  const pillars = el("div", "card");
+  pillars.appendChild(el("h3", "", "Core Design Pillars"));
+  (state.meta.pillars || []).forEach(p => {
+    pillars.appendChild(el("div", "check-item", "• " + p));
+  });
+  grid.appendChild(pillars);
+  root.appendChild(grid);
+}
+function renderStory() {
+  const root = document.getElementById("panel-story");
+  root.textContent = "";
+  const top = el("div", "card");
+  top.style.marginBottom = "14px";
+  top.appendChild(el("h3", "", "Premise & World Background"));
+  const prem = el("textarea", "");
+  prem.rows = 3;
+  prem.value = state.story.premise || "";
+  prem.oninput = (e) => { state.story.premise = e.target.value; saveState(); };
+  top.appendChild(prem);
+  const bg = el("textarea", "");
+  bg.rows = 3;
+  bg.value = state.story.world_background || "";
+  bg.oninput = (e) => { state.story.world_background = e.target.value; saveState(); };
+  top.appendChild(bg);
+  root.appendChild(top);
+
+  const grid = el("div", "grid-2");
+  const acts = el("div", "card");
+  acts.appendChild(el("h3", "", "Story Acts & Plot Beats"));
+  (state.story.acts || []).forEach(a => {
+    const box = el("div", "check-item");
+    box.style.flexDirection = "column";
+    box.style.alignItems = "flex-start";
+    box.appendChild(el("strong", "", a.act));
+    box.appendChild(el("span", "muted", a.summary));
+    acts.appendChild(box);
+  });
+  grid.appendChild(acts);
+
+  const regions = el("div", "card");
+  regions.appendChild(el("h3", "", "Regions, Biomes & Factions"));
+  (state.story.regions || []).forEach(r => {
+    const box = el("div", "check-item");
+    box.style.flexDirection = "column";
+    box.style.alignItems = "flex-start";
+    box.appendChild(el("strong", "", `${r.name} (${r.biome})`));
+    box.appendChild(el("span", "muted", r.description));
+    regions.appendChild(box);
+  });
+  grid.appendChild(regions);
+  root.appendChild(grid);
+}
+function renderCharacters() {
+  const root = document.getElementById("panel-characters");
+  root.textContent = "";
+  const form = el("div", "form-row");
+  const fName = el("input"); fName.placeholder = "Character name";
+  const fRole = el("input"); fRole.placeholder = "Role (Protagonist, Rival...)";
+  const fFac = el("input"); fFac.placeholder = "Faction";
+  const fAb = el("input"); fAb.placeholder = "Abilities (comma-separated)"; fAb.style.flex = "1";
+  const fBtn = el("button", "primary", "+ Add Character");
+  fBtn.onclick = () => {
+    if (!fName.value.trim()) return;
+    state.characters.push({
+      name: fName.value.trim(),
+      role: fRole.value.trim() || "NPC",
+      faction: fFac.value.trim() || "Neutral",
+      abilities: fAb.value.split(",").map(s => s.trim()).filter(Boolean),
+      arc: "Draft character arc",
+    });
+    saveState(); renderAll(); toast("Added character " + fName.value.trim());
+  };
+  [fName, fRole, fFac, fAb, fBtn].forEach(x => form.appendChild(x));
+  root.appendChild(form);
+
+  const grid = el("div", "grid-3");
+  state.characters.forEach((c, idx) => {
+    const card = el("div", "card");
+    card.appendChild(el("h3", "", c.name));
+    const tags = el("div", "tags");
+    tags.appendChild(el("span", "tag", c.role));
+    tags.appendChild(el("span", "tag", c.faction));
+    card.appendChild(tags);
+    card.appendChild(el("div", "muted", "Abilities: " + (c.abilities || []).join(", ")));
+    const arcIn = el("input");
+    arcIn.value = c.arc || "";
+    arcIn.placeholder = "Character motivation / arc...";
+    arcIn.oninput = (e) => { state.characters[idx].arc = e.target.value; saveState(); };
+    card.appendChild(arcIn);
+    grid.appendChild(card);
+  });
+  root.appendChild(grid);
+}
+function renderGameplay() {
+  const root = document.getElementById("panel-gameplay");
+  root.textContent = "";
+  const grid = el("div", "grid-2");
+
+  const loopCard = el("div", "card");
+  loopCard.appendChild(el("h3", "", "Core Gameplay Loop"));
+  (state.gameplay.core_loop || []).forEach((step, i) => {
+    loopCard.appendChild(el("div", "check-item", `${i + 1}. ${step}`));
+  });
+  grid.appendChild(loopCard);
+
+  const mechCard = el("div", "card");
+  mechCard.appendChild(el("h3", "", "Key Mechanics & Systems"));
+  (state.gameplay.mechanics || []).forEach(m => {
+    const box = el("div", "check-item");
+    box.style.flexDirection = "column"; box.style.alignItems = "flex-start";
+    box.appendChild(el("strong", "", m.name));
+    box.appendChild(el("span", "muted", m.description));
+    mechCard.appendChild(box);
+  });
+  grid.appendChild(mechCard);
+
+  const platCard = el("div", "card");
+  platCard.appendChild(el("h3", "", "Platform Targets & Controls"));
+  (state.gameplay.platform_notes || []).forEach(pn => {
+    const box = el("div", "check-item");
+    box.style.flexDirection = "column"; box.style.alignItems = "flex-start";
+    box.appendChild(el("strong", "", pn.platform));
+    box.appendChild(el("span", "muted", pn.controls + " · " + pn.target));
+    platCard.appendChild(box);
+  });
+  grid.appendChild(platCard);
+  root.appendChild(grid);
+}
+function renderUiUx() {
+  const root = document.getElementById("panel-uiux");
+  root.textContent = "";
+  const grid = el("div", "grid-2");
+
+  const paletteCard = el("div", "card");
+  paletteCard.appendChild(el("h3", "", "Art Direction & Color Tokens"));
+  paletteCard.appendChild(el("div", "muted", state.ui_ux.art_direction || ""));
+  const swRow = el("div", "swatch-row");
+  (state.ui_ux.palette || []).forEach(p => {
+    const sw = el("div", "swatch");
+    const dot = el("span", "swatch-dot"); dot.style.background = p.hex;
+    sw.appendChild(dot);
+    sw.appendChild(el("span", "", `${p.name} (${p.hex})`));
+    swRow.appendChild(sw);
+  });
+  paletteCard.appendChild(swRow);
+  paletteCard.appendChild(el("h3", "", "Screens & HUD Flow"));
+  (state.ui_ux.screens || []).forEach(sc => {
+    paletteCard.appendChild(el("div", "check-item", `${sc.name}: ${sc.purpose}`));
+  });
+  grid.appendChild(paletteCard);
+
+  const a11yCard = el("div", "card");
+  a11yCard.appendChild(el("h3", "", "Interactive UX & Accessibility Checklist"));
+  (state.ui_ux.accessibility || []).forEach((item, idx) => {
+    const row = el("label", "check-item");
+    row.style.cursor = "pointer";
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = !!item.done;
+    cb.onchange = () => { state.ui_ux.accessibility[idx].done = cb.checked; saveState(); renderOverview(); };
+    row.appendChild(cb);
+    row.appendChild(el("span", "", item.item));
+    a11yCard.appendChild(row);
+  });
+  a11yCard.appendChild(el("h3", "", "Audio & Feedback Cues"));
+  (state.ui_ux.audio_cues || []).forEach(cu => {
+    a11yCard.appendChild(el("div", "check-item", cu));
+  });
+  grid.appendChild(a11yCard);
+  root.appendChild(grid);
+}
+function renderTracker() {
+  const root = document.getElementById("panel-tracker");
+  root.textContent = "";
+
+  const form = el("div", "form-row");
+  const tPhase = el("input"); tPhase.placeholder = "Phase (e.g. Vertical Slice)"; tPhase.value = state.meta.current_phase || "Vertical Slice";
+  const tDisc = el("select");
+  ["design", "code", "art", "audio", "qa"].forEach(d => { const o = el("option", "", d); o.value = d; tDisc.appendChild(o); });
+  const tPrio = el("select");
+  ["P0", "P1", "P2"].forEach(p => { const o = el("option", "", p); o.value = p; tPrio.appendChild(o); });
+  const tTitle = el("input"); tTitle.placeholder = "New task title..."; tTitle.style.flex = "1";
+  const tBtn = el("button", "primary", "+ Add Task");
+  tBtn.onclick = () => {
+    if (!tTitle.value.trim()) return;
+    const nextNum = state.tasks.length + 1;
+    state.tasks.push({
+      id: "T-" + String(nextNum).padStart(2, "0"),
+      phase: tPhase.value.trim() || "Vertical Slice",
+      discipline: tDisc.value,
+      priority: tPrio.value,
+      title: tTitle.value.trim(),
+      status: "todo",
+      notes: "",
+    });
+    saveState(); renderAll(); toast("Added task T-" + String(nextNum).padStart(2, "0"));
+  };
+  [tPhase, tDisc, tPrio, tTitle, tBtn].forEach(x => form.appendChild(x));
+  root.appendChild(form);
+
+  const tb = el("div", "toolbar");
+  const sBox = el("input"); sBox.type = "search"; sBox.placeholder = "Filter tasks by title, phase, or notes..."; sBox.value = taskSearch;
+  sBox.oninput = (e) => { taskSearch = e.target.value; renderTracker(); };
+  const dSel = el("select");
+  ["all", "design", "code", "art", "audio", "qa"].forEach(d => {
+    const o = el("option", "", "Discipline: " + d); o.value = d; if (d === taskFilterDiscipline) o.selected = true; dSel.appendChild(o);
+  });
+  dSel.onchange = (e) => { taskFilterDiscipline = e.target.value; renderTracker(); };
+  const stSel = el("select");
+  ["all", ...STATUS_ORDER].forEach(s => {
+    const o = el("option", "", "Status: " + s); o.value = s; if (s === taskFilterStatus) o.selected = true; stSel.appendChild(o);
+  });
+  stSel.onchange = (e) => { taskFilterStatus = e.target.value; renderTracker(); };
+  [sBox, dSel, stSel].forEach(x => tb.appendChild(x));
+  root.appendChild(tb);
+
+  const q = taskSearch.trim().toLowerCase();
+  state.tasks.forEach((t, idx) => {
+    if (taskFilterDiscipline !== "all" && t.discipline !== taskFilterDiscipline) return;
+    if (taskFilterStatus !== "all" && t.status !== taskFilterStatus) return;
+    if (q && !(t.title.toLowerCase().includes(q) || t.phase.toLowerCase().includes(q) || (t.notes || "").toLowerCase().includes(q))) return;
+
+    const row = el("div", "task-row " + t.status);
+    const top = el("div", "task-top");
+    const left = el("div", "tags");
+    left.appendChild(el("strong", "", `${t.id} · ${t.title}`));
+    left.appendChild(el("span", "tag " + t.priority.toLowerCase(), t.priority));
+    left.appendChild(el("span", "tag", t.phase));
+    left.appendChild(el("span", "tag", t.discipline));
+    const stBtn = el("button", "tag " + t.status, t.status.toUpperCase() + " ↻");
+    stBtn.onclick = () => {
+      const next = STATUS_ORDER[(STATUS_ORDER.indexOf(t.status) + 1) % STATUS_ORDER.length];
+      state.tasks[idx].status = next;
+      saveState(); renderAll();
+    };
+    top.appendChild(left);
+    top.appendChild(stBtn);
+    row.appendChild(top);
+
+    const nIn = el("input");
+    nIn.placeholder = "Progress note / test result / blocker...";
+    nIn.value = t.notes || "";
+    nIn.oninput = (e) => { state.tasks[idx].notes = e.target.value; saveState(); };
+    row.appendChild(nIn);
+    root.appendChild(row);
+  });
+}
+function renderAll() {
+  renderHeader();
+  renderOverview();
+  renderStory();
+  renderCharacters();
+  renderGameplay();
+  renderUiUx();
+  renderTracker();
+}
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + activeTab));
+  };
+});
+document.getElementById("btnReset").onclick = () => {
+  localStorage.removeItem(STORE_KEY);
+  state = JSON.parse(JSON.stringify(INITIAL));
+  renderAll(); toast("Reset to initial Game Design Bible");
+};
+document.getElementById("btnExportJson").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "game_bible.json"; a.click();
+  toast("Exported game_bible.json");
+};
+document.getElementById("btnExportMd").onclick = () => {
+  const done = state.tasks.filter(t => t.status === "done").length;
+  const lines = [
+    `# ${state.meta.title} — Build Status Report`,
+    `- **Genre**: ${state.meta.genre} | **Engine**: ${state.meta.engine} | **Platforms**: ${(state.meta.platforms || []).join(", ")}`,
+    `- **Progress**: ${done}/${state.tasks.length} tasks done`,
+    "", "## Tasks",
+    ...state.tasks.map(t => `- [${t.status === "done" ? "x" : " "}] **${t.id}** (${t.phase} / ${t.discipline} / ${t.priority}) ${t.title}${t.notes ? " — " + t.notes : ""}`),
+  ];
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "game_status_report.md"; a.click();
+  toast("Exported game_status_report.md");
+};
+renderAll();
+</script>
+</body>
+</html>

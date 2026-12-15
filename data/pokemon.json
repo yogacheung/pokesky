@@ -1,0 +1,296 @@
+{
+  "playable": [
+    {
+      "id": 6,
+      "slug": "charizard",
+      "name": "Charizard",
+      "types": [
+        "Fire",
+        "Flying"
+      ],
+      "role": "Thermal Glider",
+      "speed": 390,
+      "agility": 0.92,
+      "maxHp": 100,
+      "accent": "#ff8c42",
+      "trailColor": "rgba(255, 118, 52, 0.78)",
+      "specialName": "Thermal Overdrive",
+      "specialDesc": "Blazing tailwind surge that pulls nearby rings in and shields you from storm turbulence.",
+      "sprite": "assets/pokemon/6.png",
+      "backSprite": "assets/pokemon/back/6.gif"
+    },
+    {
+      "id": 18,
+      "slug": "pidgeot",
+      "name": "Pidgeot",
+      "types": [
+        "Normal",
+        "Flying"
+      ],
+      "role": "Mach Ace",
+      "speed": 465,
+      "agility": 1.0,
+      "maxHp": 90,
+      "accent": "#e9c46a",
+      "trailColor": "rgba(244, 211, 94, 0.78)",
+      "specialName": "Mach Slipstream",
+      "specialDesc": "Supersonic gale rush that widens your ring-capture vortex and boosts airspeed.",
+      "sprite": "assets/pokemon/18.png",
+      "backSprite": "assets/pokemon/back/18.gif"
+    },
+    {
+      "id": 149,
+      "slug": "dragonite",
+      "name": "Dragonite",
+      "types": [
+        "Dragon",
+        "Flying"
+      ],
+      "role": "Sky Voyager",
+      "speed": 370,
+      "agility": 0.88,
+      "maxHp": 135,
+      "accent": "#ffb703",
+      "trailColor": "rgba(255, 183, 3, 0.78)",
+      "specialName": "Dragon Glide",
+      "specialDesc": "Wraps Dragonite in a golden barrier for effortless cruising and +1 Wind Shield.",
+      "sprite": "assets/pokemon/149.png",
+      "backSprite": "assets/pokemon/back/149.gif"
+    },
+    {
+      "id": 468,
+      "slug": "togekiss",
+      "name": "Togekiss",
+      "types": [
+        "Fairy",
+        "Flying"
+      ],
+      "role": "Serene Flyer",
+      "speed": 410,
+      "agility": 0.98,
+      "maxHp": 105,
+      "accent": "#ff8fab",
+      "trailColor": "rgba(255, 143, 171, 0.8)",
+      "specialName": "Serene Tailwind",
+      "specialDesc": "Restores 30 Stamina and steadies the sky for effortless ring slaloms.",
+      "sprite": "assets/pokemon/468.png",
+      "backSprite": "assets/pokemon/back/468.gif"
+    },
+    {
+      "id": 381,
+      "slug": "latios",
+      "name": "Latios",
+      "types": [
+        "Dragon",
+        "Psychic"
+      ],
+      "role": "Supersonic Eon",
+      "speed": 495,
+      "agility": 1.0,
+      "maxHp": 95,
+      "accent": "#38bdf8",
+      "trailColor": "rgba(76, 201, 240, 0.82)",
+      "specialName": "Eon Soar",
+      "specialDesc": "Hyper-speed jet stream that doubles ring points and phases cleanly past storms.",
+      "sprite": "assets/pokemon/381.png",
+      "backSprite": "assets/pokemon/back/381.gif"
+    },
+    {
+      "id": 384,
+      "slug": "rayquaza",
+      "name": "Rayquaza",
+      "types": [
+        "Dragon",
+        "Flying"
+      ],
+      "role": "Ozone Sovereign",
+      "speed": 455,
+      "agility": 0.96,
+      "maxHp": 120,
+      "accent": "#10b981",
+      "trailColor": "rgba(16, 185, 129, 0.84)",
+      "specialName": "Ozone Ascent",
+      "specialDesc": "Transforms storm clouds ahead into sparkling golden rings with an invulnerable surge.",
+      "sprite": "assets/pokemon/384.png",
+      "backSprite": "assets/pokemon/back/384.gif"
+    }
+  ],
+  "enemies": [
+    {
+      "id": 41,
+      "slug": "zubat",
+      "name": "Zubat",
+      "types": [
+        "Poison",
+        "Flying"
+      ],
+      "hp": 22,
+      "speed": 170,
+      "score": 80,
+      "radius": 24,
+      "behavior": "sine",
+      "shoots": false,
+      "accent": "#8b5cf6",
+      "sprite": "assets/pokemon/41.png"
+    },
+    {
+      "id": 22,
+      "slug": "fearow",
+      "name": "Fearow",
+      "types": [
+        "Normal",
+        "Flying"
+      ],
+      "hp": 36,
+      "speed": 235,
+      "score": 130,
+      "radius": 28,
+      "behavior": "dive",
+      "shoots": false,
+      "accent": "#d97706",
+      "sprite": "assets/pokemon/22.png"
+    },
+    {
+      "id": 198,
+      "slug": "murkrow",
+      "name": "Murkrow",
+      "types": [
+        "Dark",
+        "Flying"
+      ],
+      "hp": 32,
+      "speed": 165,
+      "score": 120,
+      "radius": 26,
+      "behavior": "weave",
+      "shoots": true,
+      "fireInterval": 2.3,
+      "accent": "#6366f1",
+      "sprite": "assets/pokemon/198.png"
+    },
+    {
+      "id": 227,
+      "slug": "skarmory",
+      "name": "Skarmory",
+      "types": [
+        "Steel",
+        "Flying"
+      ],
+      "hp": 62,
+      "speed": 140,
+      "score": 210,
+      "radius": 31,
+      "behavior": "strafe",
+      "shoots": true,
+      "fireInterval": 1.85,
+      "accent": "#94a3b8",
+      "sprite": "assets/pokemon/227.png"
+    },
+    {
+      "id": 142,
+      "slug": "aerodactyl",
+      "name": "Aerodactyl",
+      "types": [
+        "Rock",
+        "Flying"
+      ],
+      "hp": 74,
+      "speed": 255,
+      "score": 260,
+      "radius": 33,
+      "behavior": "dive",
+      "shoots": true,
+      "fireInterval": 2.1,
+      "accent": "#a855f7",
+      "sprite": "assets/pokemon/142.png"
+    },
+    {
+      "id": 130,
+      "slug": "gyarados",
+      "name": "Gyarados",
+      "types": [
+        "Water",
+        "Flying"
+      ],
+      "hp": 110,
+      "speed": 115,
+      "score": 350,
+      "radius": 38,
+      "behavior": "sweep",
+      "shoots": true,
+      "fireInterval": 1.6,
+      "accent": "#0ea5e9",
+      "sprite": "assets/pokemon/130.png"
+    }
+  ],
+  "bosses": [
+    {
+      "id": 144,
+      "slug": "articuno",
+      "name": "Articuno",
+      "title": "Glacier Sovereign",
+      "zone": 0,
+      "types": [
+        "Ice",
+        "Flying"
+      ],
+      "hp": 580,
+      "score": 1500,
+      "radius": 58,
+      "accent": "#38bdf8",
+      "pattern": "blizzard_fan",
+      "sprite": "assets/pokemon/144.png"
+    },
+    {
+      "id": 146,
+      "slug": "moltres",
+      "name": "Moltres",
+      "title": "Solar Phoenix",
+      "zone": 1,
+      "types": [
+        "Fire",
+        "Flying"
+      ],
+      "hp": 760,
+      "score": 2200,
+      "radius": 60,
+      "accent": "#fb923c",
+      "pattern": "ember_spiral",
+      "sprite": "assets/pokemon/146.png"
+    },
+    {
+      "id": 145,
+      "slug": "zapdos",
+      "name": "Zapdos",
+      "title": "Thunderhead Tyrant",
+      "zone": 2,
+      "types": [
+        "Electric",
+        "Flying"
+      ],
+      "hp": 940,
+      "score": 3000,
+      "radius": 60,
+      "accent": "#facc15",
+      "pattern": "thunder_burst",
+      "sprite": "assets/pokemon/145.png"
+    },
+    {
+      "id": 249,
+      "slug": "lugia",
+      "name": "Lugia",
+      "title": "Guardian of the Skies",
+      "zone": 3,
+      "types": [
+        "Psychic",
+        "Flying"
+      ],
+      "hp": 1250,
+      "score": 4500,
+      "radius": 68,
+      "accent": "#818cf8",
+      "pattern": "aeroblast_wave",
+      "sprite": "assets/pokemon/249.png"
+    }
+  ]
+}
